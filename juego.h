@@ -20,12 +20,17 @@ struct Conexion {
     int destino;
     Paso paso;
 };
+struct Progreso {
+    bool puerta = false, altar = false, guardian = false;
+};
 
 class Mazmorra {
 public:
     static constexpr int total = 8;
     static const std::array<std::string_view, total> nombres;
     static const std::array<Posicion, total> plano;
+    explicit Mazmorra(bool variante = false);
+    static bool abierto(Paso paso, const Progreso &progreso, bool llevaLlave = false);
     
 private:
     std::array<std::vector<Conexion>, total> aristas;
