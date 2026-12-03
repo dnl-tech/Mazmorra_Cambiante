@@ -14,9 +14,20 @@ struct Posicion {
 float distancia(Posicion a, Posicion b);
 Posicion direccion(Posicion origen, Posicion destino);
 
+enum class Paso { Libre, Llave, Muro, Altar, Guardian };
+
+struct Conexion {
+    int destino;
+    Paso paso;
+};
+
 class Mazmorra {
 public:
     static constexpr int total = 8;
     static const std::array<std::string_view, total> nombres;
     static const std::array<Posicion, total> plano;
+    
+private:
+    std::array<std::vector<Conexion>, total> aristas;
+    void conectar(int a, int b, Paso paso = Paso::Libre);
 };
