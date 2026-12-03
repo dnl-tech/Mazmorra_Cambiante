@@ -13,3 +13,10 @@ struct Posicion {
 
 float distancia(Posicion a, Posicion b);
 Posicion direccion(Posicion origen, Posicion destino);
+
+class Mazmorra {
+public:
+    static constexpr int total = 8;
+    static const std::array<std::string_view, total> nombres;
+    static const std::array<Posicion, total> plano;
+};
