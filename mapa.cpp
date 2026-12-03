@@ -14,7 +14,33 @@ const std::array<std::string_view, 8> Mazmorra::nombres = {
 const std::array<Posicion, 8> Mazmorra::plano = {
     {{0, 1}, {0, 0}, {1, 1}, {1, 0}, {2, 0}, {2, 1}, {3, 0}, {3, 1}}};
 
+Mazmorra::Mazmorra(bool variante) {
+    conectar(0, 1);
+    conectar(0, 2, Paso::Llave);
+    conectar(2, 3);
+    conectar(2, 5, variante ? Paso::Muro : Paso::Libre);
+    conectar(3, 4, variante ? Paso::Libre : Paso::Muro);
+    conectar(4, 5);
+    conectar(4, 6, Paso::Altar);
+    conectar(5, 7, Paso::Guardian);
+    conectar(6, 7, Paso::Guardian);
+}
+
 void Mazmorra::conectar(int a, int b, Paso paso) {
     aristas[a].push_back({b, paso});
     aristas[b].push_back({a, paso});
+}
+
+bool Mazmorra::abierto(Paso paso, const Progreso &p, bool llave) {
+    switch (paso) {
+    case Paso::Llave:
+        return p.puerta || llave;
+    case Paso::Altar:
+    case Paso::Muro:
+        return p.altar;
+    case Paso::Guardian:
+        return p.guardian;
+    default:
+        return true;
+    }
 }
