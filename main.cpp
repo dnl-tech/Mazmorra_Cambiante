@@ -30,6 +30,44 @@ void ficha(sf::RenderTarget &ventana, sf::Vector2f centro, float radio, unsigned
     forma.setFillColor(color);
     ventana.draw(forma);
 }
+
+void texto(sf::RenderTarget &ventana, const sf::Font &fuente, float x, float y,
+           std::string_view contenido, unsigned tam, Color color) {
+    sf::Text t(fuente, sf::String::fromUtf8(contenido.begin(), contenido.end()), tam);
+    t.setFillColor(color);
+    t.setPosition({x, y});
+    ventana.draw(t);
+}
+
+void dibujarEnemigo(sf::RenderTarget &ventana, const Enemigo &e) {
+    auto p = enPantalla(e.lugar());
+    switch (e.especie()) {
+    case Especie::Sombra:
+        ficha(ventana, p, 12, 4, violeta);
+        break;
+    case Especie::Polilla:
+        ficha(ventana, {p.x - 6, p.y}, 9, 3, rojo);
+        ficha(ventana, {p.x + 6, p.y}, 9, 3, rojo);
+        break;
+    case Especie::Baba:
+        ficha(ventana, p, 12, 24, verde);
+        break;
+    case Especie::Escarabajo:
+        ficha(ventana, p, 14, 6, oro);
+        caja(ventana, p.x - 1, p.y, 2, 12, pared);
+        break;
+    case Especie::Vigia: {
+        if (e.avisa())
+            ficha(ventana, p, 29, 4, oro);
+        ficha(ventana, p, 21, 6, rojo);
+        caja(ventana, p.x - 19, p.y - 31, 38, 4, pared);
+        caja(ventana, p.x - 19, p.y - 31, 38.f * e.salud() / e.saludMaxima(), 4, rojo);
+        break;
+    }
+    }
+    caja(ventana, p.x - 6, p.y - 3, 3, 3, fondo);
+    caja(ventana, p.x + 3, p.y - 3, 3, 3, fondo);
+}
 } 
 
 
