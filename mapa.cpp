@@ -1,5 +1,6 @@
 #include "juego.h"
 #include <cmath>
+#include <algorithm>
 
 float distancia(Posicion a, Posicion b) { return std::hypot(a.x - b.x, a.y - b.y); }
 
@@ -43,4 +44,33 @@ bool Mazmorra::abierto(Paso paso, const Progreso &p, bool llave) {
     default:
         return true;
     }
+}
+
+// BFS reconstruye la ruta con menos puertas hasta el siguiente objetivo.
+std::vector<int> Mazmorra::ruta(int origen, int meta, const Progreso &p, bool llave) const {
+    std::array<int, total> anterior;
+    anterior.fill(-1);
+    std::queue<int> pendientes;
+    pendientes.push(origen);
+    anterior[origen] = origen;
+    while (!pendientes.empty()) {
+        int actual = pendientes.front();
+        pendientes.pop();
+        if (actual == meta)
+            break;
+        for (auto c : aristas[actual]) {
+            if (anterior[c.destino] != -1 || !abierto(c.paso, p, llave))
+                continue;
+            anterior[c.destino] = actual;
+            pendientes.push(c.destino);
+        }
+    }
+    std::vector<int> camino;
+    if (anterior[meta] == -1)
+        return camino;
+    for (int i = meta; i != origen; i = anterior[i])
+        camino.push_back(i);
+    camino.push_back(origen);
+    std::reverse(camino.begin(), camino.end());
+    return camino;
 }
