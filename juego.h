@@ -12,28 +12,6 @@ struct Posicion {
     Posicion operator*(float escala) const { return {x * escala, y * escala}; }
 };
 
-enum class Especie { Sombra, Polilla, Baba, Escarabajo, Vigia };
-
-class Enemigo {
-protected:
-    Posicion posicion;
-    int vida, maxima;
-    float velocidad;
-    void avanzar(Posicion hacia, float dt);
-
-public:
-    Enemigo(Posicion donde, int salud, float rapidez);
-    virtual ~Enemigo() = default;
-    virtual void mover(Posicion jugador, float dt, float tiempo) = 0;
-    virtual bool avisa() const { return false; }
-    virtual Especie especie() const = 0;
-    Posicion lugar() const { return posicion; }
-    void entrar(Posicion puerta) { posicion = puerta; }
-    int salud() const { return vida; }
-    int saludMaxima() const { return maxima; }
-    void herir(int golpes) { vida -= golpes; }
-};
-
 float distancia(Posicion a, Posicion b);
 Posicion direccion(Posicion origen, Posicion destino);
 
@@ -59,4 +37,26 @@ public:
 private:
     std::array<std::vector<Conexion>, total> aristas;
     void conectar(int a, int b, Paso paso = Paso::Libre);
+};
+
+enum class Especie{ Sombra, Polilla, Baba, Escarabajo, Vigia };
+
+class Enemigo{
+protected:
+    Posicion posicion;
+    int vida, maxima;
+    float velocidad;
+    void avanzar(Posicion hacia, float dt);
+
+public:
+    Enemigo(Posicion donde, int salud, float rapidez);
+    virtual ~Enemigo() = default;
+    virtual void mover(Posicion jugador, float dt, float tiempo) = 0;
+    virtual bool avisa() const { return false; }
+    virtual Especie especie() const = 0;
+    Posicion lugar() const { return posicion; }
+    void entrar(Posicion puerta) { posicion = puerta; }
+    int salud() const { return vida; }
+    int saludMaxima() const { return maxima; }
+    void herir(int golpes) { vida -= golpes; }
 };
