@@ -59,4 +59,14 @@ public:
     int salud() const { return vida; }
     int saludMaxima() const { return maxima; }
     void herir(int golpes) { vida -= golpes; }
-};s
+};
+
+struct Aparicion {
+    float segundo;
+    Posicion posicion;
+    Especie especie;
+
+    bool operator<(const Aparicion &otra) const {
+        return segundo > otra.segundo;
+    }
+};
