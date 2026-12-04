@@ -25,7 +25,7 @@ bool Inventario::usar(Objeto objeto){
     return true;
 }
 
-Patida::Partida(bool variante): mapa_(variante){
+Partida::Partida(bool variante): mapa_(variante){
     bolsa.recoger(Objeto::Pocion);
     prepararSala(0);
 }
@@ -38,8 +38,8 @@ Posicion Partida::puntoInteres(int id){
     if (id==2||id==5)
     {
         return{105, 105};
-        return {160, 100};
     }
+    return{160, 100};
 }
 
 void Partida::prepararSala(int id){
