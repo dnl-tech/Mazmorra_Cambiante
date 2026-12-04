@@ -70,3 +70,11 @@ struct Aparicion {
         return segundo > otra.segundo;
     }
 };
+
+class Partida{
+    Mazmorra mapa_;
+
+
+    public:
+    explicit Partida(bool variante=false);
+};
