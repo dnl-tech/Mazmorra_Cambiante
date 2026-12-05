@@ -3,6 +3,7 @@
 #include <string_view>
 #include <vector>
 #include <queue>
+#include <string>
 
 // El mapa representa cada habitación con un número del 0 al 7.
 struct Posicion {
@@ -71,10 +72,29 @@ struct Aparicion {
     }
 };
 
+
+struct Sala
+{
+    bool visitada=false, recogido=false;
+    float tiempo=0;
+
+};
+
 class Partida{
     Mazmorra mapa_;
+    std::array<Sala, Mazmorra::total>salas;
+    Progreso progreso_;
+    int actual= 0, salud_= 6, bajas_ = 0;
+    float tiempo_ = 0, invulnerable = 0, recarga = 0, brillo = 0, aviso = 0;
+    Posicion jugador{160, 143}, impacto{};
+    std::string textoAviso;
+    void prepararSala(int id);
+    void caminar(Posicion movimiento, float dt);
 
 
     public:
     explicit Partida(bool variante=false);
+    void actualizar(float dt, Posicion movimiento={});
+    void interactuar();
+    void beber();
 };
