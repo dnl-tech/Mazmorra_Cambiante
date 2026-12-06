@@ -90,6 +90,9 @@ class Partida{
     std::string textoAviso;
     void prepararSala(int id);
     void caminar(Posicion movimiento, float dt);
+    void cruzar(const Conexion &puerta, Posicion sentido);
+    void combatir(float dt);
+
 
 
     public:
@@ -97,4 +100,10 @@ class Partida{
     void actualizar(float dt, Posicion movimiento={});
     void interactuar();
     void beber();
+    const Mazmorra &mapa() const{return mapa_;}
+    const Progreso &progreso() const{return progreso_;}
+    const Sala &sala() const{return salas[actual];}
+    int numeroSala()const{return actual;}
+    int salud()const{return salud_;}
+    int bajas()const{return bajas_;}
 };
