@@ -43,6 +43,18 @@ private:
     void visitar(int sala, const Progreso &, bool llave, std::array<bool, total> &vistos) const;
 };
 
+//Objetos que se pueden recoger y usar en la partida
+enum class Objeto{Llave, Pocion};
+class Inventario{
+    std::unordered_map<Objeto, int>existencias;
+
+    public:
+    int cantidad(Objeto objeto) const;
+    void recoger(Objeto objeto);
+    void recoger(Objeto objeto, int unidades);
+    bool usar(Objeto objeto);
+};
+
 enum class Especie{ Sombra, Polilla, Baba, Escarabajo, Vigia };
 
 class Enemigo{
@@ -75,6 +87,7 @@ struct Aparicion {
     }
 };
 
+enum class Estado{Jugando, Victoria, Derrota};
 struct Sala
 {
     bool visitada=false, recogido=false;
@@ -86,6 +99,8 @@ class Partida{
     Mazmorra mapa_;
     std::array<Sala, Mazmorra::total>salas;
     Progreso progreso_;
+    Inventario bolsa;
+    Estado estado_=Estado::Jugando;
     int actual= 0, salud_= 6, bajas_ = 0;
     float tiempo_ = 0, invulnerable = 0, recarga = 0, brillo = 0, aviso = 0;
     Posicion jugador{160, 143}, impacto{};
@@ -94,7 +109,8 @@ class Partida{
     void caminar(Posicion movimiento, float dt);
     void cruzar(const Conexion &puerta, Posicion sentido);
     void combatir(float dt);
-
+    void perseguirEntreSalas(float dt);
+    void recogerCerca();
 
 
     public:
@@ -104,8 +120,11 @@ class Partida{
     void beber();
     const Mazmorra &mapa() const{return mapa_;}
     const Progreso &progreso() const{return progreso_;}
+    const Inventario &inventario() const {return bolsa;}
     const Sala &sala() const{return salas[actual];}
     int numeroSala()const{return actual;}
     int salud()const{return salud_;}
     int bajas()const{return bajas_;}
+    int objetivo() const;
+    int salasVisitadas() const;
 };
