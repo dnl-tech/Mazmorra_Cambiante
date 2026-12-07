@@ -34,10 +34,13 @@ public:
     explicit Mazmorra(bool variante = false);
     static bool abierto(Paso paso, const Progreso &progreso, bool llevaLlave = false);
     std::vector<int> ruta(int origen, int meta, const Progreso &, bool llevaLlave) const;
+    const std::vector<Conexion> &salidas(int sala) const { return aristas.at(sala); }
+    std::array<bool, total> alcanzables(int origen, const Progreso &, bool llevaLlave) const;
     
 private:
     std::array<std::vector<Conexion>, total> aristas;
     void conectar(int a, int b, Paso paso = Paso::Libre);
+    void visitar(int sala, const Progreso &, bool llave, std::array<bool, total> &vistos) const;
 };
 
 enum class Especie{ Sombra, Polilla, Baba, Escarabajo, Vigia };
