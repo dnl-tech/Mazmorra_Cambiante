@@ -74,3 +74,17 @@ std::vector<int> Mazmorra::ruta(int origen, int meta, const Progreso &p, bool ll
     std::reverse(camino.begin(), camino.end());
     return camino;
 }
+
+// DFS ilumina todas las salas accesibles desde la actual.
+void Mazmorra::visitar(int sala, const Progreso &p, bool llave, std::array<bool, total> &vistos) const {
+    vistos[sala] = true;
+    for (auto c : aristas[sala])
+        if (!vistos[c.destino] && abierto(c.paso, p, llave))
+            visitar(c.destino, p, llave, vistos);
+}
+std::array<bool, Mazmorra::total> Mazmorra::alcanzables(int origen, const Progreso &p,
+                                                        bool llave) const {
+    std::array<bool, total> vistos{};
+    visitar(origen, p, llave, vistos);
+    return vistos;
+}
