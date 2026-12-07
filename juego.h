@@ -3,6 +3,7 @@
 #include <string_view>
 #include <vector>
 #include <queue>
+#include <string>
 
 // El mapa representa cada habitación con un número del 0 al 7.
 struct Posicion {
@@ -33,8 +34,78 @@ public:
     explicit Mazmorra(bool variante = false);
     static bool abierto(Paso paso, const Progreso &progreso, bool llevaLlave = false);
     std::vector<int> ruta(int origen, int meta, const Progreso &, bool llevaLlave) const;
+    const std::vector<Conexion> &salidas(int sala) const { return aristas.at(sala); }
+    std::array<bool, total> alcanzables(int origen, const Progreso &, bool llevaLlave) const;
     
 private:
     std::array<std::vector<Conexion>, total> aristas;
     void conectar(int a, int b, Paso paso = Paso::Libre);
+    void visitar(int sala, const Progreso &, bool llave, std::array<bool, total> &vistos) const;
+};
+
+enum class Especie{ Sombra, Polilla, Baba, Escarabajo, Vigia };
+
+class Enemigo{
+protected:
+    Posicion posicion;
+    int vida, maxima;
+    float velocidad;
+    void avanzar(Posicion hacia, float dt);
+
+public:
+    Enemigo(Posicion donde, int salud, float rapidez);
+    virtual ~Enemigo() = default;
+    virtual void mover(Posicion jugador, float dt, float tiempo) = 0;
+    virtual bool avisa() const { return false; }
+    virtual Especie especie() const = 0;
+    Posicion lugar() const { return posicion; }
+    void entrar(Posicion puerta) { posicion = puerta; }
+    int salud() const { return vida; }
+    int saludMaxima() const { return maxima; }
+    void herir(int golpes) { vida -= golpes; }
+};
+
+struct Aparicion {
+    float segundo;
+    Posicion posicion;
+    Especie especie;
+
+    bool operator<(const Aparicion &otra) const {
+        return segundo > otra.segundo;
+    }
+};
+
+struct Sala
+{
+    bool visitada=false, recogido=false;
+    float tiempo=0;
+
+};
+
+class Partida{
+    Mazmorra mapa_;
+    std::array<Sala, Mazmorra::total>salas;
+    Progreso progreso_;
+    int actual= 0, salud_= 6, bajas_ = 0;
+    float tiempo_ = 0, invulnerable = 0, recarga = 0, brillo = 0, aviso = 0;
+    Posicion jugador{160, 143}, impacto{};
+    std::string textoAviso;
+    void prepararSala(int id);
+    void caminar(Posicion movimiento, float dt);
+    void cruzar(const Conexion &puerta, Posicion sentido);
+    void combatir(float dt);
+
+
+
+    public:
+    explicit Partida(bool variante=false);
+    void actualizar(float dt, Posicion movimiento={});
+    void interactuar();
+    void beber();
+    const Mazmorra &mapa() const{return mapa_;}
+    const Progreso &progreso() const{return progreso_;}
+    const Sala &sala() const{return salas[actual];}
+    int numeroSala()const{return actual;}
+    int salud()const{return salud_;}
+    int bajas()const{return bajas_;}
 };
