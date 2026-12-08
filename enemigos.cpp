@@ -34,3 +34,23 @@ void Polilla::mover(Posicion jugador, float dt, float tiempo){
     const Posicion lado{ -frente.y, frente.x};
     avanzar(frente + lado * (0.8f* std::sin(tiempo * 4)),dt);
 }
+
+class Baba final: public Enemigo{
+    float ciclo = 0;
+    Posicion salto{};
+
+    public:
+    explicit Baba(Posicion p) : Enemigo(p, 2, 64) {}
+    void mover(Posicion jugador, float dt, float tiempo) override;
+    Especie especie() const override { return Especie::Baba;}
+};
+
+void Baba::mover(Posicion jugador, float dt, float){
+    if(ciclo == 0)
+        salto = direccion(posicion, jugador);
+    if(ciclo < 0.48f)
+        avanzar(salto, dt);
+    ciclo += dt;
+    if (ciclo >= 1.25f)
+        ciclo = 0;
+}
