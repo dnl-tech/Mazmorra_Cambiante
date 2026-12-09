@@ -87,11 +87,16 @@ struct Aparicion {
     }
 };
 
+using Oleada=std::priority_queue<Aparicion>;
+using GrupoEnemigos=std::vector<std::unique_ptr<Enemigo>>;
+
 enum class Estado{Jugando, Victoria, Derrota};
 struct Sala
 {
     bool visitada=false, recogido=false;
     float tiempo=0;
+    GrupoEnemigos enemigos;
+    Oleada oleada;
 
 };
 
@@ -111,7 +116,7 @@ class Partida{
     void combatir(float dt);
     void perseguirEntreSalas(float dt);
     void recogerCerca();
-
+    void anunciar(std::string texto);
 
     public:
     explicit Partida(bool variante=false);
@@ -127,4 +132,7 @@ class Partida{
     int bajas()const{return bajas_;}
     int objetivo() const;
     int salasVisitadas() const;
+    float tiempo() const{return tiempo_;}
+    float inmunidad() const{return invulnerable;}
+    float destello() const{return brillo;}
 };
