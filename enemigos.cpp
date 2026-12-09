@@ -54,3 +54,20 @@ void Baba::mover(Posicion jugador, float dt, float){
     if (ciclo >= 1.25f)
         ciclo = 0;
 }
+
+class Escarabajo final : public Enemigo{
+    public:
+    explicit Escarabajo(Posicion p) : Enemigo(p, 4, 26) {}
+    void mover(Posicion jugador, float dt, float tiempo) override;
+    Especie especie() const override {return Especie::Escarabajo; }
+};
+
+void Escarabajo::mover(Posicion jugador, float dt, float){
+    Posicion diferencia = jugador - posicion;
+    Posicion paso{};
+    if(std::abs(diferencia.x) > std::abs(diferencia.y))
+        paso.x = diferencia.x > 0 ? 1.f : -1.f;
+    else if(diferencia.y != 0)
+        paso.y = diferencia.y > 0 ? 1.f : -1.f;
+    avanzar(paso, dt);
+}
