@@ -4,6 +4,8 @@
 #include <vector>
 #include <queue>
 #include <string>
+#include <unordered_map>
+#include <memory>
 
 // El mapa representa cada habitación con un número del 0 al 7.
 struct Posicion {
@@ -90,6 +92,9 @@ struct Aparicion {
 using Oleada=std::priority_queue<Aparicion>;
 using GrupoEnemigos=std::vector<std::unique_ptr<Enemigo>>;
 
+Oleada prepararOleada(int sala);
+void incorporarEnemigos(float tiempo, Oleada &pendientes, GrupoEnemigos &enemigos);
+
 enum class Estado{Jugando, Victoria, Derrota};
 struct Sala
 {
@@ -127,12 +132,18 @@ class Partida{
     const Progreso &progreso() const{return progreso_;}
     const Inventario &inventario() const {return bolsa;}
     const Sala &sala() const{return salas[actual];}
-    int numeroSala()const{return actual;}
-    int salud()const{return salud_;}
-    int bajas()const{return bajas_;}
+    int numeroSala() const{return actual;}
+    int salud() const{return salud_;}
+    int bajas() const{return bajas_;}
     int objetivo() const;
     int salasVisitadas() const;
     float tiempo() const{return tiempo_;}
     float inmunidad() const{return invulnerable;}
     float destello() const{return brillo;}
+    Posicion blanco() const {return impacto;}
+    Posicion lugar() const {return jugador;}
+    Posicion companero() const;
+    Estado estado () const{return estado_;}
+    std::string_view mensaje() const{return aviso>0? std::string_view(textoAviso) : std::string_view{};}
+    static Posicion puntoInteres(int id);
 };
