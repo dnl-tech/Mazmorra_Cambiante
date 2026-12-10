@@ -51,3 +51,41 @@ void Partida::prepararSala(int id){
     s.visitada=true;
     s.oleada=prepararOleada(id);
 }
+
+void Partida::anunciar(std::string texto){
+    textoAviso=std::move(texto);
+    aviso=2.6f;
+}
+
+void Partida::cruzar(const Conexion &puerta, Posicion rumbo){
+    if (!Mazmorra::abierto(puerta.paso, progreso_, bolsa.cantidad(Objeto::Llave)>0))
+    {
+        if (puerta.paso==Paso::Llave)
+        {
+            anunciar("Necesitas la llave del jardin");
+        }else if (puerta.paso==Paso::Guardian)
+        {
+            anunciar("Derrota al vigia para abrir");
+        }else
+        {
+            anunciar("El altar controla este muro");
+        }
+        return;
+    }
+
+    if (puerta.paso==Paso::Llave && !progreso_.puerta)
+    {
+        bolsa.usar(Objeto::Llave);
+        progreso_.puerta=true;
+        anunciar("La llave abre el sello de cobre");
+    }else
+    {
+        textoAviso.clear();
+        aviso=0;
+    }
+    actual=puerta.destino;
+    jugador={160-rumbo.x*134, 112 - rumbo.y *85};
+    invulnerable=std::max(invulnerable, 0.75f);
+    brillo=0;
+    prepararSala(actual);
+}
