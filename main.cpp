@@ -31,8 +31,7 @@ void ficha(sf::RenderTarget &ventana, sf::Vector2f centro, float radio, unsigned
     ventana.draw(forma);
 }
 
-void texto(sf::RenderTarget &ventana, const sf::Font &fuente, float x, float y,
-           std::string_view contenido, unsigned tam, Color color) {
+void texto(sf::RenderTarget &ventana, const sf::Font &fuente, float x, float y, std::string_view contenido, unsigned tam, Color color) {
     sf::Text t(fuente, sf::String::fromUtf8(contenido.begin(), contenido.end()), tam);
     t.setFillColor(color);
     t.setPosition({x, y});
@@ -67,6 +66,30 @@ void dibujarEnemigo(sf::RenderTarget &ventana, const Enemigo &e) {
     }
     caja(ventana, p.x - 6, p.y - 3, 3, 3, fondo);
     caja(ventana, p.x + 3, p.y - 3, 3, 3, fondo);
+}
+
+void dibujarSala(sf::RenderTarget &ventana, const Partida &partida) {
+    static const Color pisos[] = {
+        {52, 46, 43}, {44, 58, 44}, {72, 44, 34}, {42, 50, 63},
+        {50, 49, 61}, {64, 57, 51}, {63, 39, 44}, {38, 56, 55}
+    };
+
+    int id = partida.numeroSala();
+    caja(ventana, 18, 72, 640, 448, pared);
+    caja(ventana, 26, 80, 624, 432, pisos[id]);
+
+    for (int y= 1; y< 9; ++y)
+       for (int x= 1; x< 13; ++x)                                                         Falta ver si los pixeles estan bien y ver si se puede hacer un for para dibujar las paredes de la mazmorra
+                                                                                          Y ACOMODAR JUEGO.H PORQ ESTA DE LA CONCHA DE SU MADRE Y NO SE PUEDE LEER NADA
+            caja (ventana, 18+48 * x, 72+48 * y, 3, 2, pared);
+
+        for (auto salida : partida.mapa().salidas(id)) {
+        auto lado = Mazmorra::plano[salida.destino] - Mazmorra::plano[id];
+        auto p = enPantalla({160 + lado.x * 158, 112 + lado.y * 110});
+        bool libre = Mazmorra::abierto(salida.paso, partida.progreso(),partida.inventario().cantidad(Objeto::Llave) > 0);
+        float w = lado.x == 0 ? 68.f : 8.f, h = lado.x == 0 ? 8.f : 68.f;
+        caja(ventana, p.x - w / 2, p.y - h / 2, w, h, libre ? verde : rojo);
+    }
 }
 } 
 
