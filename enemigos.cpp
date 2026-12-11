@@ -1,6 +1,8 @@
 #include "juego.h"
 #include <algorithm>
 #include <cmath>
+#include <memory>
+#include <stdexcept>
 
 class Sombra final : public Enemigo{
     public:
@@ -70,4 +72,28 @@ void Escarabajo::mover(Posicion jugador, float dt, float){
     else if(diferencia.y != 0)
         paso.y = diferencia.y > 0 ? 1.f : -1.f;
     avanzar(paso, dt);
+}
+
+class Vigia final : public Enemigo{
+    float fase = 0;
+    Posicion rumbo{};
+
+    public:
+    explicit Vigia(Posicion p) : Enemigo(p, 26, 25) {}
+    void mover(Posicion jugador, float dt, float tiempo) override;
+    Especie especie() const override {return Especie::Vigia;}
+    bool avisa() const override {return fase >= 2.1f && fase < 2.8f; }
+    bool embiste() const {return fase >= 2.8f; }
+};
+
+void Vigia::mover(Posicion jugador, float dt, float){
+    fase = std::fmod(fase + dt, 3.35f);
+    if(avisa())
+        return;
+    if(embiste())
+        avanzar(rumbo, dt * 4.5f);
+    else{
+        rumbo = direccion(posicion, jugador);
+        avanzar(rumbo, dt);
+    }
 }
