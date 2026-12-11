@@ -89,3 +89,46 @@ void Partida::cruzar(const Conexion &puerta, Posicion rumbo){
     brillo=0;
     prepararSala(actual);
 }
+
+
+void Partida::caminar(Posicion movimiento, float dt){
+    auto rumbo=direccion({}, movimiento);
+    auto p= jugador + rumbo * (82 * dt);
+    jugador = {std::clamp(p.x, 12.f, 308.f), std::clamp(p.y, 12.f, 212.f)};
+    Posicion lado{};
+    if (std::abs(p.y-112)<=17)
+    {
+        if(p.x<12)
+        {
+            lado.x=-1;
+        }
+        if(p.x>308)
+        {
+            lado.x=1;
+        }
+    }
+    if (std::abs(p.x-160)<=17)
+    {
+       if(p.y<12)
+       {
+           lado.y=-1;
+       }
+       if(p.y>212)
+       {
+           lado.y=1;
+       }
+    }
+    if (lado.x==0&& lado.y==0)
+    {
+        return;
+    }
+    for (auto c : mapa_.salidas(actual))
+    {
+        auto d= Mazmorra::plano[c.destino] - Mazmorra::plano[actual];
+        if (d.x==lado.x && d.y== lado.y)
+        {
+            cruzar(c, lado);
+            return;
+        }
+    }
+}
