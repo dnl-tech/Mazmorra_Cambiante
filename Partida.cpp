@@ -207,3 +207,18 @@ void Partida::actualizar(float dt, Posicion movimiento){
     perseguirEntreSalas(dt);
     combatir(dt);
 }
+
+int Partida::objetivo() const {
+    if (!progreso_.puerta)
+    {
+        return bolsa.cantidad(Objeto::Llave) > 0 ? 2 : 1;
+    }if (!progreso_.altar)
+    {
+        return 4;
+    }
+    return progreso_.guardian ? 7 : 6;
+}
+
+int Partida::salasVisitadas() const {
+    return int(std::count_if(salas.begin(), salas.end(), [](const Sala &s) { return s.visitada;}));
+}
