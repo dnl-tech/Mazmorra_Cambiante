@@ -4,6 +4,8 @@
 #include <vector>
 #include <queue>
 #include <string>
+#include <memory>
+#include <unordered_map>
 
 // El mapa representa cada habitación con un número del 0 al 7.
 struct Posicion {
