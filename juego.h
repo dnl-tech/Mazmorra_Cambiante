@@ -130,6 +130,7 @@ class Partida{
     const Inventario &inventario() const {return bolsa;}
     const Sala &sala() const{return salas[actual];}
     int numeroSala()const{return actual;}
+    Posicion companero() const;
     int salud()const{return salud_;}
     int bajas()const{return bajas_;}
     int objetivo() const;
