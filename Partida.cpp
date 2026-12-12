@@ -174,3 +174,36 @@ void Partida::interactuar(){
     }
     
 }
+
+void Partida::beber(){
+    if (estado_ != Estado::Jugando)
+    {
+        return;
+    }if (salud_ == 6)
+    {
+        anunciar("Ya tienes la vida completa");
+        return;
+    }if (!bolsa.usar(Objeto::Pocion))
+    {
+        anunciar("Ya tienes la vida completa");
+        return;
+    }
+    salud_ = std::min(6, salud_ + 3);
+    anunciar("Pocion usada: +3 de vida");
+}
+
+void Partida::actualizar(float dt, Posicion movimiento){
+    if (estado_ != Estado::Jugando || dt <= 0)
+    {
+        return;
+    }
+    tiempo_ += dt;
+    invulnerable = std::max(0.f, invulnerable - dt );
+    recarga -= dt;
+    brillo = std::max(0.f, brillo - dt);
+    aviso -= dt;
+    caminar(movimiento, dt);
+    recogerCerca();
+    perseguirEntreSalas(dt);
+    combatir(dt);
+}
