@@ -1,6 +1,7 @@
 #include "juego.h"
 #include <cmath>
 #include <algorithm>
+#include <utility>
 
 float distancia(Posicion a, Posicion b) { return std::hypot(a.x - b.x, a.y - b.y); }
 
@@ -87,4 +88,42 @@ std::array<bool, Mazmorra::total> Mazmorra::alcanzables(int origen, const Progre
     std::array<bool, total> vistos{};
     visitar(origen, p, llave, vistos);
     return vistos;
+}
+
+// Las sombras usan el mismo grafo que aparece en el minimapa.
+void Partida::perseguirEntreSalas(float dt) {
+    struct Traslado {
+        int destino;
+        std::unique_ptr<Enemigo> enemigo;
+    };
+    std::vector<Traslado> traslados;
+    for (int id = 0; id < Mazmorra::total; ++id) {
+        if (id == actual || salas[id].enemigos.empty())
+            continue;
+        auto ruta = mapa_.ruta(id, actual, progreso_, false);
+        if (ruta.size() < 2)
+            continue;
+        const int siguiente = ruta[1];
+        const auto rumbo = Mazmorra::plano[siguiente] - Mazmorra::plano[id];
+        const Posicion salida{160 + rumbo.x * 146, 112 + rumbo.y * 98};
+        auto &grupo = salas[id].enemigos;
+        for (auto it = grupo.begin(); it != grupo.end();) {
+            auto &enemigo = *it;
+            if (enemigo->especie() != Especie::Sombra) {
+                ++it;
+                continue;
+            }
+            enemigo->mover(salida, dt, tiempo_);
+            if (distancia(enemigo->lugar(), salida) > 2) {
+                ++it;
+                continue;
+            }
+            enemigo->entrar({160 - rumbo.x * 140, 112 - rumbo.y * 92});
+            traslados.push_back({siguiente, std::move(enemigo)});
+            it = grupo.erase(it);
+        }
+    }
+    // Cada sombra puede cruzar como máximo una puerta durante una actualización.
+    for (auto &traslado : traslados)
+        salas[traslado.destino].enemigos.push_back(std::move(traslado.enemigo));
 }
