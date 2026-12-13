@@ -1,6 +1,8 @@
 #include <iostream>
 #include <SFML/Graphics.hpp>
 #include "juego.h"
+#include <algorithm>
+#include <cmath>
 
 using namespace std;
 
@@ -79,16 +81,96 @@ void dibujarSala(sf::RenderTarget &ventana, const Partida &partida) {
     caja(ventana, 26, 80, 624, 432, pisos[id]);
 
     for (int y= 1; y< 9; ++y)
-       for (int x= 1; x< 13; ++x)                                                         Falta ver si los pixeles estan bien y ver si se puede hacer un for para dibujar las paredes de la mazmorra
-                                                                                          Y ACOMODAR JUEGO.H PORQ ESTA DE LA CONCHA DE SU MADRE Y NO SE PUEDE LEER NADA
+       for (int x= 1; x< 13; ++x)                                                        
             caja (ventana, 18+48 * x, 72+48 * y, 3, 2, pared);
 
         for (auto salida : partida.mapa().salidas(id)) {
-        auto lado = Mazmorra::plano[salida.destino] - Mazmorra::plano[id];
-        auto p = enPantalla({160 + lado.x * 158, 112 + lado.y * 110});
-        bool libre = Mazmorra::abierto(salida.paso, partida.progreso(),partida.inventario().cantidad(Objeto::Llave) > 0);
-        float w = lado.x == 0 ? 68.f : 8.f, h = lado.x == 0 ? 8.f : 68.f;
-        caja(ventana, p.x - w / 2, p.y - h / 2, w, h, libre ? verde : rojo);
+            auto lado =Mazmorra::plano[salida.destino] - Mazmorra::plano[id];
+            auto p= enPantalla({160 + lado.x * 158, 112 + lado.y * 110});
+            bool libre = Mazmorra::abierto(salida.paso, partida.progreso(),partida.inventario().cantidad(Objeto::Llave) > 0);
+            float w = lado.x == 0 ? 68.f : 8.f, h = lado.x == 0 ? 8.f : 68.f;
+            caja(ventana, p.x - w / 2, p.y - h / 2, w, h, libre ? verde : rojo);
+    }
+
+        auto obj = enPantalla(Partida::puntoInteres(id));
+        if (id == 1 && !partida.sala().recogido) {
+        ficha(ventana, obj, 7, 16, oro);
+        caja(ventana, obj.x, obj.y - 2, 17, 4, oro);
+        caja(ventana, obj.x + 12, obj.y, 3, 7, oro);
+    }
+
+        if ((id == 2 || id == 5) && !partida.sala().recogido) {
+        caja(ventana, obj.x - 7, obj.y - 7, 14, 16, verde);
+        caja(ventana, obj.x - 3, obj.y - 12, 6, 5, blanco);
+    }
+
+        if (id == 4 || id == 7) {
+        Color c= (id == 7 || partida.progreso().altar) ? verde : oro;
+        ficha(ventana, obj, 22, 4, c);
+        ficha(ventana, obj, 15, 4, pisos[id]);
+        if (id == 4)
+        ficha(ventana, obj, 7, 4, c);
+    }
+
+        for (const auto &enemigo : partida.sala().enemigos)dibujarEnemigo(ventana, *enemigo);
+
+        auto j= enPantalla(partida.lugar()), b = enPantalla(partida.companero());
+        ficha(ventana, j, 13, 24, partida.inmunidad() > 0 ? blanco : turquesa);
+        caja(ventana, j.x - 5, j.y - 3, 3, 3, fondo);
+        caja(ventana, j.x + 2, j.y - 3, 3, 3, fondo);
+        ficha(ventana, b, 8, 4, naranja);
+
+        if (partida.destello() > 0) {
+        sf::Vertex linea[] = {{b, naranja, {}}, {enPantalla(partida.blanco()), blanco, {}}};
+        ventana.draw(linea, 2, sf::PrimitiveType::Lines);
+    }
+}
+        sf::Vector2f casilla(int id) {
+        return {702 + 48 * Mazmorra::plano[id].x, 235 + 38 * Mazmorra::plano[id].y};
+        }
+
+        void tramo(sf::RenderTarget &ventana, int origen, int destino, Color c) {
+        auto a = casilla(origen), b = casilla(destino);
+        caja(ventana, std::min(a.x, b.x) - 1, std::min(a.y, b.y) - 1, std::abs(a.x - b.x) + 3, std::abs(a.y - b.y) + 3, c);
+}
+
+
+        void dibujarMapa(sf::RenderTarget &ventana, const Partida &partida) {
+        int sala = partida.numeroSala();
+        bool llave = partida.inventario().cantidad(Objeto::Llave) > 0;
+        auto visibles = partida.mapa().alcanzables(sala, partida.progreso(), llave);
+
+        for (int i = 0; i < Mazmorra::total; ++i)
+            for (auto c : partida.mapa().salidas(i))
+                if (c.destino > i)
+                tramo(ventana, i, c.destino, pared);
+
+        auto ruta = partida.mapa().ruta(sala, partida.objetivo(), partida.progreso(), llave);
+            for (std::size_t i = 1; i < ruta.size(); ++i)
+            tramo(ventana, ruta[i - 1], ruta[i], oro);
+
+        for (int i = 0; i < Mazmorra::total; ++i) {
+        auto p = casilla(i);
+        caja(ventana, p.x - 7, p.y - 7, 14, 14, visibles[i] ? gris : pared);
+            if (i == sala)
+            ficha(ventana, p, 6, 20, turquesa);
+                if (i == partida.objetivo())
+                ficha(ventana, p, 3, 4, oro);
+    }
+}
+
+        const char *siguienteObjetivo(int sala) {
+        switch (sala) {
+        case 1:
+        return "Recoge la llave en el jardin.";
+        case 2:
+        return "Vuelve al umbral y cruza la puerta del este.";
+        case 4:
+        return "Acercate al altar y pulsa E.";
+        case 6:
+        return "Derrota al vigia. Esquiva cuando brille.";
+        default:
+        return "Acercate al portal de la brecha y pulsa E.";
     }
 }
 } 
