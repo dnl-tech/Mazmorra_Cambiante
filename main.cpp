@@ -6,6 +6,8 @@
 
 using namespace std;
 
+enum class Pantalla { Portada, Juego, Pausa };
+
 namespace {
 using Color = sf::Color;
 
@@ -173,7 +175,64 @@ void dibujarSala(sf::RenderTarget &ventana, const Partida &partida) {
         return "Acercate al portal de la brecha y pulsa E.";
     }
 }
+
+        void panel(sf::RenderTarget &ventana, const sf::Font &fuente, const Partida &partida) {
+        texto(ventana, fuente, 18, 16, Mazmorra::nombres[partida.numeroSala()], 31, blanco);
+        texto(ventana, fuente, 510, 32, "Sala " + std::to_string(partida.numeroSala() + 1) + " de 8", 17, gris);
+
+        texto(ventana, fuente, 682, 77, "Vida", 20, blanco);
+        for (int i = 0; i < 6; ++i)
+        caja(ventana, 683 + i * 28, 111, 22, 9, i < partida.salud() ? rojo : pared);
+
+        texto(ventana, fuente, 682, 140,"Llaves  " + std::to_string(partida.inventario().cantidad(Objeto::Llave)), 17, oro);
+        texto(ventana, fuente, 775, 140,"Pociones  " + std::to_string(partida.inventario().cantidad(Objeto::Pocion)), 17, verde);
+
+        texto(ventana, fuente, 682, 189, "Mapa", 20, blanco);
+        dibujarMapa(ventana, partida);
+        texto(ventana, fuente, 682, 292, "Turquesa: tu   /   Oro: meta", 14, gris);
+
+        texto(ventana, fuente, 682, 344, "Objetivos", 20, blanco);
+        const bool hechos[] = {partida.progreso().puerta, partida.progreso().altar, partida.progreso().guardian};
+        const char *nombres[] = {"Abrir la puerta", "Activar el altar", "Vencer al vigia"};
+        for (int i = 0; i < 3; ++i) {
+        caja(ventana, 685, 390 + i * 32, 10, 10, hechos[i] ? verde : pared);
+        texto(ventana, fuente, 706, 382 + i * 32, nombres[i], 17, hechos[i] ? verde : gris);
+    }
+
+        auto mensaje = partida.mensaje();
+        texto(ventana, fuente, 18, 535, mensaje.empty() ? std::string_view(siguienteObjetivo(partida.objetivo())) : mensaje, 19, mensaje.empty() ? blanco : oro);
+        texto(ventana, fuente, 18, 572,"Flechas   Moverse       E   Activar       Q   Curarse       Esc   Pausa", 15, gris);
+}
 } 
+
+        void dibujar(sf::RenderTarget &ventana, const sf::Font &fuente, const Partida &partida,
+        Pantalla pantalla) {
+        ventana.clear(fondo);
+        if (pantalla == Pantalla::Portada) {
+        ficha(ventana, {104, 146}, 27, 24, turquesa);
+        ficha(ventana, {141, 121}, 13, 4, naranja);
+        texto(ventana, fuente, 73, 201, "La mazmorra cambiante", 47, blanco);
+        texto(ventana, fuente, 76, 295, "Explora ocho salas, abre los sellos y encuentra la salida.",21, gris);
+        texto(ventana, fuente, 76, 335, "Brasa dispara cuando te acercas a un enemigo.", 20, gris);
+        texto(ventana, fuente, 76, 441, "Enter para jugar", 24, oro);
+        return;
+    }
+
+    dibujarSala(ventana, partida);
+    panel(ventana, fuente, partida);
+    if (pantalla != Pantalla::Pausa && partida.estado() == Estado::Jugando)
+    return;
+
+    caja(ventana, 125, 201, 445, 126, fondo);
+    const char *titulo = "Pausa";
+    const char *accion = "Esc para continuar   /   R para reiniciar";
+    if (partida.estado() != Estado::Jugando) {
+        titulo = partida.estado() == Estado::Victoria ? "Escapaste CRACK" : "Te quedaste sin vida";
+        accion = "Enter para volver a jugar";
+    }
+    texto(ventana, fuente, 151, 218, titulo, 30, blanco);
+    texto(ventana, fuente, 152, 277, accion, 18, oro);
+}
 
 
 int main() {
