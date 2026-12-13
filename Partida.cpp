@@ -185,7 +185,7 @@ void Partida::beber(){
         return;
     }if (!bolsa.usar(Objeto::Pocion))
     {
-        anunciar("Ya tienes la vida completa");
+        anunciar("No te quedan pociones");
         return;
     }
     salud_ = std::min(6, salud_ + 3);
