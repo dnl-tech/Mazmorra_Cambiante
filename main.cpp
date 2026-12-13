@@ -202,7 +202,7 @@ void dibujarSala(sf::RenderTarget &ventana, const Partida &partida) {
 
         auto mensaje = partida.mensaje();
         texto(ventana, fuente, 18, 535, mensaje.empty() ? std::string_view(siguienteObjetivo(partida.objetivo())) : mensaje, 19, mensaje.empty() ? blanco : oro);
-        texto(ventana, fuente, 18, 572,"Flechas   Moverse       E   Activar       Q   Curarse       Esc   Pausa", 15, gris);
+        texto(ventana, fuente, 18, 572,"Flechas o WASD   Moverse       E   Activar       Q   Curarse       Esc   Pausa", 15, gris);
 }
 } 
 
