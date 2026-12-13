@@ -3,6 +3,7 @@
 #include "juego.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 using namespace std;
 
@@ -234,27 +235,81 @@ void dibujarSala(sf::RenderTarget &ventana, const Partida &partida) {
     texto(ventana, fuente, 152, 277, accion, 18, oro);
 }
 
+using Tecla = sf::Keyboard::Key;
+bool pulsada(Tecla a, Tecla b) {
+return sf::Keyboard::isKeyPressed(a) || sf::Keyboard::isKeyPressed(b);
+}
+
 
 int main() {
-    sf::RenderWindow ventana(sf::VideoMode({920, 608}), "La Mazmorra Cambiante",
-        sf::Style::Titlebar | sf::Style::Close);
+        const char *windows = std::getenv("WINDIR");
+        std::string directorio = windows ? windows : "C:/Windows";
+        sf::Font fuente;
+        if (!fuente.openFromFile(directorio + "/Fonts/consola.ttf")) {
+        std::cerr << "No se pudo abrir la fuente Consola de Windows.\n";
+        return 1;
+        }
+
+
+        sf::RenderWindow ventana(sf::VideoMode({920, 608}), "La Mazmorra Cambiante",sf::Style::Titlebar | sf::Style::Close);
         ventana.setFramerateLimit(60);
         ventana.setKeyRepeatEnabled(false);
 
+        sf::Clock reloj;
+        Pantalla pantalla = Pantalla::Portada;
+        bool variante = false;
+        Partida partida(variante);
+        
+
         while (ventana.isOpen()) {
+        float dt = std::min(reloj.restart().asSeconds(), 0.05f);
         while (auto evento = ventana.pollEvent()) {
-            if (evento->is<sf::Event::Closed>()) {
-                ventana.close();
+        if (evento->is<sf::Event::Closed>())
+            ventana.close();
+                if (evento->is<sf::Event::FocusLost>() && pantalla == Pantalla::Juego &&partida.estado() == Estado::Jugando)
+                pantalla = Pantalla::Pausa;
+
+            auto tecla = evento->getIf<sf::Event::KeyPressed>();
+            if (!tecla)
+                continue;
+            bool final = partida.estado() != Estado::Jugando;
+            if ((tecla->code == Tecla::Enter && (pantalla == Pantalla::Portada || final)) ||
+                (tecla->code == Tecla::R && pantalla == Pantalla::Pausa)) {
+                variante = !variante;
+                partida = Partida(variante);
+                pantalla = Pantalla::Juego;
+            } else if (tecla->code == Tecla::Escape) {
+                if (pantalla == Pantalla::Portada)
+                    ventana.close();
+                else if (final)
+                    pantalla = Pantalla::Portada;
+                else
+                    pantalla = pantalla == Pantalla::Pausa ? Pantalla::Juego : Pantalla::Pausa;
+            } else if (pantalla == Pantalla::Juego) {
+                if (tecla->code == Tecla::E)
+                    partida.interactuar();
+                if (tecla->code == Tecla::Q)
+                    partida.beber();
             }
         }
-        if (ventana.isOpen()) {
-            ventana.clear(fondo);
-            caja(ventana, 18, 72, 640, 448, pared);
-            caja(ventana, 26, 80, 624, 432, {52, 46, 43});
-            ficha(ventana, {400.f, 300.f}, 15.f, 30, turquesa);
-            ventana.display();
-        }
-    }
 
+                if (!ventana.isOpen())
+            break;
+        if (pantalla == Pantalla::Juego) {
+            Posicion movimiento{};
+            if (pulsada(Tecla::W, Tecla::Up))
+                --movimiento.y;
+            if (pulsada(Tecla::S, Tecla::Down))
+                ++movimiento.y;
+            if (pulsada(Tecla::A, Tecla::Left))
+                --movimiento.x;
+            if (pulsada(Tecla::D, Tecla::Right))
+                ++movimiento.x;
+            partida.actualizar(dt, movimiento);
+        }
+        dibujar(ventana, fuente, partida, pantalla);
+        ventana.display();
+    }
     return 0;
 }
+
