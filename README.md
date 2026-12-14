@@ -9,8 +9,9 @@ Es un videojuego 2D en C++ con SFML. El jugador explora ocho habitaciones con Br
 - Pantalla: Daniel Alejandro Rodriguez Gonzalez `main.cpp`
 - Mapa: Emilio Axel Manzano Monjaraz `mapa.cpp`
 - Enemigos: Leonardo Aaron Vazquez Nieto `enemigos.cpp`
-- Jugador: Luis Manuel Romo Gonzalez `Partida.cpp`
+- Partida: Luis Manuel Romo Gonzalez `Partida.cpp`
 - Cabecera compartida: todos, `juego.h`
+- Apoyo general: Joshua Alejandro Bravo Gonzalez
 
 `juego.h` lo trabajamos entre todos. Cada quien declara ahi las clases y funciones de su parte que los demas necesitan usar.
 
