@@ -7,7 +7,6 @@
 #include <unordered_map>
 #include <memory>
 
-// El mapa representa cada habitación con un número del 0 al 7.
 struct Posicion {
     float x = 0, y = 0;
     Posicion operator+(Posicion otra) const { return {x + otra.x, y + otra.y}; }
@@ -45,7 +44,6 @@ private:
     void visitar(int sala, const Progreso &, bool llave, std::array<bool, total> &vistos) const;
 };
 
-//Objetos que se pueden recoger y usar en la partida
 enum class Objeto{Llave, Pocion};
 class Inventario{
     std::unordered_map<Objeto, int>existencias;
